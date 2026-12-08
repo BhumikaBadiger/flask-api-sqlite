@@ -1,11 +1,29 @@
+
+# Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+
+# Application data and secrets
 tasks.db
 instance/
 .env
+.env.*
 
-terraform/.terraform/
-terraform/terraform.tfstate
-terraform/terraform.tfstate.*
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# IDE
+.vscode/
+
+# Temporary project files
+prometheus-config-backup.yaml
+prometheus-current-manifest.yaml
+prometheus-values-current.yaml

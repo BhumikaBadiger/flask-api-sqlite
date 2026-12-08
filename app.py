@@ -3,8 +3,10 @@ from flask import Flask, request, jsonify
 import sqlite3
 from contextlib import contextmanager
 from prometheus_flask_exporter import PrometheusMetrics
+from flasgger import Swagger
 
 app = Flask(__name__)
+Swagger(app)
 metrics = PrometheusMetrics(app)
 DB_NAME = "tasks.db"
 
@@ -37,11 +39,47 @@ def init_db():
 
 @app.route("/health", methods=["GET"])
 def health():
+    """
+    Check whether the Flask API is healthy.
+    ---
+    tags:
+      - Health
+    responses:
+      200:
+        description: API is healthy
+        examples:
+          application/json:
+            status: healthy
+    """
     return jsonify({"status": "healthy"}), 200
+
 
 
 @app.route("/tasks", methods=["GET"])
 def get_tasks():
+    """
+    Retrieve all tasks.
+    ---
+    tags:
+      - Tasks
+    responses:
+      200:
+        description: List of tasks retrieved successfully
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              title:
+                type: string
+                example: Complete DevOps project
+              completed:
+                type: boolean
+                example: false
+    """
     with get_db() as conn:
         rows = conn.execute(
             "SELECT id, title, completed FROM tasks ORDER BY id"
@@ -59,8 +97,34 @@ def get_tasks():
     return jsonify(result), 200
 
 
+
 @app.route("/tasks/<int:task_id>", methods=["GET"])
 def get_task(task_id):
+
+    """
+    Retrieve a task by its ID.
+    ---
+    tags:
+      - Tasks
+    parameters:
+      - name: task_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the task to retrieve
+    responses:
+      200:
+        description: Task retrieved successfully
+      404:
+        description: Task not found
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: Task not found
+    """
+
     with get_db() as conn:
         row = conn.execute(
             "SELECT id, title, completed FROM tasks WHERE id = ?",
@@ -79,6 +143,39 @@ def get_task(task_id):
 
 @app.route("/tasks", methods=["POST"])
 def create_task():
+
+    """
+    Create a new task.
+    ---
+    tags:
+      - Tasks
+    consumes:
+      - application/json
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required:
+            - title
+          properties:
+            title:
+              type: string
+              example: Learn Kubernetes
+    responses:
+      201:
+        description: Task created successfully
+      400:
+        description: Invalid request or missing title
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: A non-empty title is required
+    """
+
     data = request.get_json(silent=True)
 
     if (
@@ -108,6 +205,41 @@ def create_task():
 
 @app.route("/tasks/<int:task_id>", methods=["PUT"])
 def update_task(task_id):
+
+    """
+    Update an existing task.
+    ---
+    tags:
+      - Tasks
+    consumes:
+      - application/json
+    parameters:
+      - name: task_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the task to update
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          properties:
+            title:
+              type: string
+              example: Learn Docker
+            completed:
+              type: boolean
+              example: true
+    responses:
+      200:
+        description: Task updated successfully
+      400:
+        description: Invalid request or no fields to update
+      404:
+        description: Task not found
+    """
+
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict) or not data:
@@ -156,6 +288,37 @@ def update_task(task_id):
 
 @app.route("/tasks/<int:task_id>", methods=["DELETE"])
 def delete_task(task_id):
+
+    """
+    Delete a task by its ID.
+    ---
+    tags:
+      - Tasks
+    parameters:
+      - name: task_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the task to delete
+    responses:
+      200:
+        description: Task deleted successfully
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+              example: Task deleted
+      404:
+        description: Task not found
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: Task not found
+    """
+
     with get_db() as conn:
         cursor = conn.execute(
             "DELETE FROM tasks WHERE id = ?",
@@ -166,7 +329,6 @@ def delete_task(task_id):
             return jsonify({"error": "Task not found"}), 404
 
     return jsonify({"message": "Task deleted"}), 200
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)

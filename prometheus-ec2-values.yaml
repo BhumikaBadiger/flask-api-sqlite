@@ -1,0 +1,16 @@
+alertmanager:
+  enabled: false
+
+pushgateway:
+  enabled: false
+
+server:
+  persistentVolume:
+    enabled: false
+
+extraScrapeConfigs: |
+  - job_name: 'flask-api-ec2'
+    metrics_path: /metrics
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['18.60.222.214:80']

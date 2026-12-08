@@ -235,6 +235,56 @@ Flask API `/metrics` → Prometheus → Grafana Dashboard
 
 <!-- Add GitHub Actions screenshot here -->
 
+## Project Screenshots
+
+### AWS EC2 Infrastructure
+
+![AWS EC2](screenshots/aws-ec2.png)
+
+### CI/CD Pipeline — GitHub Actions
+
+![GitHub Actions](screenshots/github-actions.png)
+
+### API Monitoring — Grafana
+
+![Grafana Dashboard](screenshots/grafana-dashboard.png)
+
+### API Documentation — Swagger
+
+![Swagger UI](screenshots/swagger-ui.png)
+
+### Automated Testing
+
+![Automated Testing](screenshots/automated_testing.png)
+
+### System Architecture
+
+![System Architecture](screenshots/mermaid-diagram.png)
+
+### AWS EC2 Infrastructure
+
+![AWS EC2](screenshots/aws-ec2.png)
+
+### CI/CD Pipeline — GitHub Actions
+
+![GitHub Actions](screenshots/github-actions.png)
+
+### API Monitoring — Grafana
+
+![Grafana Dashboard](screenshots/grafana-dashboard.png)
+
+### API Documentation — Swagger
+
+![Swagger UI](screenshots/swagger-ui.png)
+
+### Automated Testing
+
+![Pytest Results](screenshots/automated-testing.png)
+
+### System Architecture
+
+![Project Architecture](screenshots/architecture.png)
+
 ## Current Limitations
 
 - SQLite is used for database persistence.
